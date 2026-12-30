@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /> 
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weekly Schedule & Onboarding Check</title>
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --card: #15171c;
+      --border: #252832;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #e11d74;
+      --accent-hover: #be185d;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: radial-gradient(circle at top, #1d1424 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px 14px 40px;
+    }
+    .wrap { width: 100%; max-width: 480px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.03);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 24px; line-height: 1.25; margin-bottom: 8px; }
+    .sub { font-size: 14px; color: var(--muted); margin-bottom: 18px; line-height: 1.45; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 14px;
+    }
+    .progress {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .dot {
+      flex: 1;
+      height: 4px;
+      border-radius: 99px;
+      background: #252832;
+      transition: background 0.25s;
+    }
+    .dot.active { background: var(--accent); }
+    .dot.done { background: var(--ok); }
+    .step-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+    .step-title { font-size: 19px; font-weight: 700; margin-bottom: 10px; }
+    .step-text { font-size: 14px; color: #d1d5db; line-height: 1.5; margin-bottom: 14px; }
+    .btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.2s;
+      text-decoration: none;
+      display: inline-block;
+      text-align: center;
+      margin-top: 8px;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.05); }
+    .btn-row { display: flex; gap: 10px; margin-top: 8px; }
+    .copy-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0c0d10;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+    }
+    .copy-btn {
+      background: #252832;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .list { list-style: none; display: grid; gap: 8px; margin: 10px 0 14px; }
+    .list li {
+      font-size: 13px;
+      color: #d1d5db;
+      background: #0f1115;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .day { font-weight: 700; color: #fff; white-space: nowrap; }
+    .check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      color: #d1d5db;
+      margin: 10px 0;
+      cursor: pointer;
+    }
+    .check input { margin-top: 3px; accent-color: var(--accent); width: 16px; height: 16px; }
+    .warn {
+      font-size: 12px;
+      color: var(--warn);
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 12px;
+      line-height: 1.4;
+    }
+    .hidden { display: none; }
+    .footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 12px; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge">18+ Only · MegGambles Community</div>
+    <h1>Weekly Schedule, Streams &amp; Giveaways</h1>
+<p class="sub">Everyday streams, giveaways, Poker Nights &amp; GTB — follow 5 quick steps to join.</p>
+
+
+    <div class="card">
+      <div class="progress" id="progressBar">
+        <div class="dot active"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+
+      <!-- STEP 0: SCHEDULE -->
+      <div id="step0">
+        <div class="step-label">Weekly Timetable</div>
+        <div class="step-title">What’s running every week</div>
+        <ul class="list">
+          <li><span class="day">Mon</span><span>Guess The Balance (10 buys / 10 slots)</span></li>
+          <li><span class="day">Tue</span><span>Poker Night (Top 5 cash prizes)</span></li>
+          <li><span class="day">Wed</span><span>Mini Games (10 rounds)</span></li>
+          <li><span class="day">Thu</span><span>Poker Night (Top 5 cash prizes)</span></li>
+          <li><span class="day">Fri</span><span>Raffle Giveaway (Random winner)</span></li>
+          <li><span class="day">Sat</span><span>GTB — Degen Poker Night</span></li>
+          <li><span class="day">Sun</span><span>Poker Night (Top 5 cash prizes)</span></li>
+        </ul>
+        <button class="btn" onclick="goStep(1)">Continue to 5-Step Setup →</button>
+      </div>
+
+      <!-- STEP 1 -->
+      <div id="step1" class="hidden">
+        <div class="step-label">Step 1 of 5</div>
+        <div class="step-title">Do you have an account at another casino?</div>
+        <p class="step-text">Only active 18+ players with verifiable previous casino wager history qualify for the Referral Race.</p>
+        <div class="btn-row">
+          <button class="btn" onclick="goStep(2)">Yes, I have one</button>
+          <button class="btn btn-ghost" onclick="goStep('stop')">No</button>
+        </div>
+      </div>
+
+      <!-- STOP SCREEN -->
+      <div id="stepstop" class="hidden">
+        <div class="step-label">Not eligible for the race</div>
+        <div class="step-title">No previous wager history</div>
+        <p class="step-text">Staff requires verifiable wager statistics from another casino to approve a referral entry. You can still join the Discord for free weekly events.</p>
+        <a class="btn" id="discordLinkStop" href="https://discord.gg/megrewards" target="_blank" rel="noopener">Join Discord for Weekly Events</a>
+        <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+      </div>
+
+      <!-- STEP 2 -->
+      <div id="step2" class="hidden">
+        <div class="step-label">Step 2 of 5</div>
+        <div class="step-title">Prepare your wager screenshot</div>
+        <p class="step-text">Take an <b>unedited and uncropped</b> screenshot of your wagering statistics from your previous casino. Cropped or edited proofs will be rejected by staff.</p>
+        <label class="check">
+          <input type="checkbox" id="chkShot" onchange="toggleBtn('chkShot', 'btnStep2')" />
+          <span>My screenshot is ready (full screen, uncropped, no edits).</span>
+        </label>
+        <button class="btn" id="btnStep2" onclick="goStep(3)" disabled style="opacity:0.5;">Next step →</button>
+        <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+      </div>
+
+      <!-- STEP 3 -->
+      <div id="step3" class="hidden">
+        <div class="step-label">Step 3 of 5</div>
+        <div class="step-title">Register a new DEGEN account</div>
+        <p class="step-text">Create a <b>new</b> DEGEN account using code below. Existing DEGEN accounts, alts, and duplicates are not eligible.</p>
+        <div class="copy-box">
+          <span id="codeText">MEG</span>
+          <button class="copy-btn" onclick="copyText('codeText', this)">Copy code</button>
+        </div>
+        <a class="btn" id="degenLink" href="https://degen.com/?c=MEG" target="_blank" rel="noopener">Open DEGEN Signup ↗</a>
+        <button class="btn btn-ghost" onclick="goStep(4)">I registered → Next step</button>
+        <button class="btn btn-ghost" onclick="goStep(2)">← Back</button>
+      </div>
+
+      <!-- STEP 4 -->
+      <div id="step4" class="hidden">
+        <div class="step-label">Step 4 of 5</div>
+        <div class="step-title">Open a Discord support ticket</div>
+        <p class="step-text">Go to the Discord server, open a ticket in <b>#support-ticket</b>, and paste the line below:</p>
+        <div class="copy-box">
+          <span id="refText">invited by ReexTrim</span>
+          <button class="copy-btn" onclick="copyText('refText', this)">Copy text</button>
+        </div>
+        <a class="btn" id="discordLink" href="https://discord.gg/megrewards" target="_blank" rel="noopener">Open Discord ↗</a>
+        <button class="btn btn-ghost" onclick="goStep(5)">Ticket opened → Final step</button>
+        <button class="btn btn-ghost" onclick="goStep(3)">← Back</button>
+      </div>
+
+            
+            <!-- STEP 5 -->
+      <div id="step5" class="hidden">
+        <div class="step-label">Step 5 of 5</div>
+        <div class="step-title">Upload proof &amp; submit details</div>
+        <p class="step-text">Fill your details and paste a Link an <b>unedited, uncropped</b> wager screenshot. It will be sent straight to ReexTrim’s log.</p>
+
+        <form id="refForm" onsubmit="submitReferralForm(event)">
+          <input type="hidden" name="access_key" value="262e44d9-9154-46e2-89ce-e4812db5b32d" />
+          <input type="hidden" name="subject" value="MegGambles Referral Race Submission (ReexTrim)" />
+          <input type="hidden" name="referral_note" value="invited by ReexTrim" />
+
+          <input id="inDiscord" name="discord" type="text" required placeholder="Exact Discord username" style="width:100%;padding:10px 12px;margin:6px 0;border-radius:10px;border:1px solid var(--border);background:#0c0d10;color:#fff;font-size:14px;" />
+          <input id="inDegen" name="degen_username" type="text" required placeholder="New DEGEN username (under MEG)" style="width:100%;padding:10px 12px;margin:6px 0;border-radius:10px;border:1px solid var(--border);background:#0c0d10;color:#fff;font-size:14px;" />
+          <input id="inPrevCasino" name="previous_casino" type="text" required placeholder="Previous casino name" style="width:100%;padding:10px 12px;margin:6px 0;border-radius:10px;border:1px solid var(--border);background:#0c0d10;color:#fff;font-size:14px;" />
+          <input id="inWager" name="wager_amount" type="text" required placeholder="Verified wager amount (e.g. $150,000)" style="width:100%;padding:10px 12px;margin:6px 0 8px;border-radius:10px;border:1px solid var(--border);background:#0c0d10;color:#fff;font-size:14px;" />
+          <a class="btn btn-ghost" href="https://imgbb.com/" target="_blank" rel="noopener" style="margin:0 0 10px;">Upload screenshot on ImgBB ↗</a>
+
+          <label class="step-text" style="display:block;font-size:12px;margin-bottom:6px;">Link to uncropped wager screenshot (Imgur / Lightshot / etc.)</label>
+          <input id="inProofLink" name="screenshot_link" type="url" required placeholder="https://..." style="width:100%;padding:10px 12px;margin:0 0 10px;border-radius:10px;border:1px solid var(--border);background:#0c0d10;color:#fff;font-size:14px;" />
+
+          <label class="check">
+            <input type="checkbox" id="chk1" required />
+            <span>Screenshot is unedited and uncropped</span>
+          </label>
+          <label class="check">
+            <input type="checkbox" id="chk2" required />
+            <span>I also opened a ticket in #support-ticket with invited by ReexTrim</span>
+          </label>
+
+          <div id="formStatus" class="warn hidden"></div>
+          <button class="btn" id="btnSubmitForm" type="submit">Send proof &amp; details</button>
+        </form>
+        <button class="btn btn-ghost" onclick="goStep(4)">← Back</button>
+      </div>
+
+
+      <!-- DONE -->
+<div id="stepdone" class="hidden">
+  <div class="step-label">Completed</div>
+  <div class="step-title">Thank you! You’re all set 🎉</div>
+  <p class="step-text">Enjoy all the perks of our Discord server — everyday streams, giveaways, Poker Nights, GTB, and weekly rewards. Redirecting you to Discord in <span id="redirectSec">3</span>s…</p>
+  <a class="btn" id="discordRedirectBtn" href="https://discord.gg/megrewards">Open Discord Now ↗</a>
+  <button class="btn btn-ghost" onclick="goStep(0)">View Weekly Schedule Again</button>
+</div>
+
+
+    <p class="footer">18+ only. Gambling involves risk — play responsibly.<br />Not affiliated with X or Telegram.</p>
+  </div>
+
+  <script>
+    const steps = ['step0', 'step1', 'step2', 'step3', 'step4', 'step5', 'stepstop', 'stepdone'];
+    function goStep(n) {
+      steps.forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById('step' + n).classList.remove('hidden');
+
+      const dots = document.querySelectorAll('#progressBar .dot');
+      dots.forEach((d, idx) => {
+        d.classList.remove('active', 'done');
+        if (n === 'done') d.classList.add('done');
+        else if (typeof n === 'number') {
+          if (idx < n - 1) d.classList.add('done');
+          else if (idx === n - 1) d.classList.add('active');
+        }
+      });
+    }
+    function toggleBtn(chkId, btnId) {
+      const ok = document.getElementById(chkId).checked;
+      const btn = document.getElementById(btnId);
+      btn.disabled = !ok;
+      btn.style.opacity = ok ? '1' : '0.5';
+    }
+    function checkFinal() {
+      const ok = document.getElementById('chk1').checked && document.getElementById('chk2').checked;
+      const btn = document.getElementById('btnDone');
+      btn.disabled = !ok;
+      btn.style.opacity = ok ? '1' : '0.5';
+    }
+    function copyText(elId, btn) {
+      const text = document.getElementById(elId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.innerText;
+        btn.innerText = 'Copied!';
+        setTimeout(() => btn.innerText = old, 1400);
+      });
+    }    function buildAndCopySummary(btn) {
+      const dc = document.getElementById('inDiscord').value.trim() || '-';
+      const dg = document.getElementById('inDegen').value.trim() || '-';
+      const prev = document.getElementById('inPrevCasino').value.trim() || '-';
+      const wag = document.getElementById('inWager').value.trim() || '-';
+      const out = `DEGEN: ${dg}\nDiscord: ${dc}\nPrev Casino: ${prev}\nWager: ${wag}\nNote: invited by ReexTrim (+ uncropped proof attached)`;
+      const el = document.getElementById('summaryText');
+      el.innerText = out;
+      navigator.clipboard.writeText(out).then(() => {
+        const old = btn.innerText;
+        btn.innerText = 'Copied!';
+        setTimeout(() => btn.innerText = old, 1400);
+      });
+    }
+async function submitReferralForm(e) {
+  e.preventDefault();
+  const form = document.getElementById('refForm');
+  const btn = document.getElementById('btnSubmitForm');
+  const status = document.getElementById('formStatus');
+
+  btn.disabled = true;
+  btn.innerText = 'Sending...';
+  status.classList.add('hidden');
+
+  try {
+    const res = await fetch('https://api.web3forms.com/submit', {
+      method: 'POST',
+      body: new FormData(form)
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      form.reset();
+      goStep('done');
+
+      let sec = 3;
+      const secEl = document.getElementById('redirectSec');
+      const timer = setInterval(() => {
+        sec -= 1;
+        if (secEl) secEl.innerText = sec;
+        if (sec <= 0) {
+          clearInterval(timer);
+          window.location.href = 'https://discord.gg/megrewards';
+        }
+      }, 1000);
+    } else {
+      status.innerText = data.message || 'Submit failed. Please attach the proof in the Discord ticket.';
+      status.classList.remove('hidden');
+      btn.disabled = false;
+      btn.innerText = 'Send proof & details';
+    }
+  } catch (err) {
+    status.innerText = 'Network error. Check connection or send proof inside #support-ticket.';
+    status.classList.remove('hidden');
+    btn.disabled = false;
+    btn.innerText = 'Send proof & details';
+  }
+                                                           }
+
+  </script>
+</body>
+</html>
